@@ -1,51 +1,71 @@
 # CallOut — Put Your Money Where Your Mouth Is
 
-> **CallOut** turns group-chat predictions into live, self-bootstrapping Solana micro-markets ($50–$5,000 depth) using PREDICT `pm-AMM` Commitment Vaults and deterministic Pyth/CoinGecko price feeds.
+> **CallOut** turns group-chat predictions into live, self-bootstrapping Solana micro-markets ($50–$5,000 depth) in 10 seconds using PREDICT `pm-AMM` Commitment Vaults and live Pyth/CoinGecko price feeds.
+> Designed for 10–200 person Telegram and X communities where traditional order books cannot sustain liquidity, CallOut lets any caller launch a vault, crowd-set opening odds, trade atomically, and share verifiable on-chain Receipt Cards.
 
-## Quick-Access Proof Bar (Solana Devnet)
+---
 
-| Artifact | Value / Proof |
+## 1. Quick-Access Proof Bar
+
+| Resource | Live Link / Identifier |
 | :--- | :--- |
-| **Live App URL** | [https://callout-tau.vercel.app](https://callout-tau.vercel.app) |
+| **Live Web App** | [https://callout-tau.vercel.app](https://callout-tau.vercel.app) |
 | **Telegram Mini App** | [https://t.me/CallOutMarketsBot/app](https://t.me/CallOutMarketsBot/app) |
+| **Wallet-Free Proof Market** | [https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq](https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq) |
 | **Demo Video** | `[DEMO_VIDEO_URL]` |
-| **Wallet-Free Proof Market** | `/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq` ([Solana Explorer](https://explorer.solana.com/address/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq?cluster=devnet)) |
-| **Verified `pm-AMM` Program ID** | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ([Solana Explorer](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) |
-| **Collateral Mint (Devnet mUSDC)** | `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ` |
-| **Verified Vault PDA** | `HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq` ([Solana Explorer](https://explorer.solana.com/address/HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq?cluster=devnet)) |
-| **Verified Live Swap Tx** | `5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3` ([Solana Explorer](https://explorer.solana.com/tx/5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3?cluster=devnet)) |
-
-**Live E2E State Transition Verified on Devnet:**
-- **Faucet:** `5VfKqAUphypSEZDGSq85tGxZdMRLpXyGTYn2Bg3P4cDQNS7iNrAPbEyD33dQqRSmfFxxieo9WurEYJW5yj44bLa6` (`+1,000 mUSDC`)
-- **Create Vault (`SOL>$68.36 @1796360018`):** `2vDFD35qezxLf1BdjHx4Z4Y17cB7czQiuSrXiwBUKfj6KPS1aWY186HtEFRo4rKcpRtFX8fviMy7pCT1cDemNLpH`
-- **Commit YES (`12 mUSDC`) + Commit NO (`10 mUSDC`):** `4Zmpmzxa...` & `3NHAphGF...` → **Opening Odds: 54.54% YES / 45.46% NO**
-- **Launch `pm-AMM` Pool:** `5c8nDLEayRJqpB6eLu8YBkodN6ZMnunLYxfEfmCDmExTqBPWPxkLn1jYLKuyDrYseLyH7mm9tmkB7C8TK8UtXbyH`
-- **Buy YES (`5 mUSDC`):** `5ZrtRCJd...` → **Post-Swap Odds: 61.42% YES / 38.58% NO**
+| **Solana Devnet Program ID** | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ([Solana Explorer](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) |
+| **Collateral Mint (Devnet mUSDC)** | `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ` ([Solana Explorer](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet)) |
 
 ---
 
-## Rubric Alignment Matrix
+## 2. The Real-World Gap & CallOut's Solution
 
-### Track 1: Solana Foundation Main Track
-| Criterion | How CallOut Delivers | Proof |
-| :--- | :--- | :--- |
-| **Real User Need** | Crypto Telegram groups & friend circles make daily price/event calls, but order-book markets cannot list $50–$5,000 micro-markets. | [CreateCallOutModal.tsx](callout/components/CreateCallOutModal.tsx) |
-| **Working End-to-End Demo** | Full Devnet lifecycle executed with real transactions: Faucet → Create Vault → Commit YES/NO → Launch Pool → Atomic Swap → Shareable Receipt Card. | [evidence/e2e-devnet.log](evidence/e2e-devnet.log) |
-| **Why Solana** | Sub-second finality, ~$0.00025 tx fees enabling $1–$20 micro-bets, and seamless Web + Telegram Mini App wallet UX. | [Providers.tsx](callout/components/Providers.tsx) |
-| **Execution Quality** | Zero mock data, wallet-free read mode on `/` and `/market/[address]`, accrual-aware quoting (`pm-amm-helpers.ts`), and 0-error `tsc`/`next build`. | [evidence/build-check.log](evidence/build-check.log) |
+### Why Order Books Fail Group Chats
+Central Limit Order Books (CLOBs) like Polymarket or Kalshi require active market makers to quote tight two-sided spreads. A $100–$2,000 market for a 50-person Telegram group or friend circle never attracts professional market makers—resulting in wide spreads, empty books, and zero fills.
 
-### Track 2: PREDICT Spark Bounty
-| Criterion | How CallOut Delivers | Proof |
-| :--- | :--- | :--- |
-| **On-Chain Traction Mechanics** | Live Traction Bar computes Active Vaults, Live Markets, Total Pools & Commits, Active TVL, and Unique Callers directly from Devnet accounts. | [TractionBar.tsx](callout/components/TractionBar.tsx) |
-| **Why `pm-AMM` over Order Books / LMSR** | Commitment Vaults crowd-set opening odds with zero market makers; dynamic liquidity decay ($L_t = L_0\sqrt{T-t}$) bounds LVR on 1h–24h expiries. | [pm-amm.ts](callout/lib/pm-amm.ts) |
-| **Narrative & Creator Economy** | Every swap pays a 2% USDC-leg fee split 50% DAO / 50% market creator—turning group admins and callers into paid market hosts. | [app/profile/[wallet]/page.tsx](callout/app/profile/%5Bwallet%5D/page.tsx) |
-| **Depth of Integration** | Wires `createVault`, `vaultCommit`, `launchVaultMarket`, `claimCommitter`, `refundCommit`, `swap`, `redeemPair`, `depositLiquidity`, `withdrawLiquidity`, `claimLpResiduals`, `resolveMarket`, and `claimWinnings`. | [app/market/[address]/page.tsx](callout/app/market/%5Baddress%5D/page.tsx) |
-| **Product Today & Standalone Potential** | Works in any desktop/mobile browser AND as a Telegram Mini App (`@twa-dev/sdk`) with PNG/Telegram/X Receipt Cards. | [ReceiptCard.tsx](callout/components/ReceiptCard.tsx) |
+### CallOut's 2-Lane Vault Launcher
+Any user can launch a `pm-AMM` Commitment Vault in 10 seconds ([`CreateCallOutModal.tsx`](callout/components/CreateCallOutModal.tsx)):
+1. **Pyth Price Call (Trustless / Auto-Verifiable):**
+   - Pick `SOL/USD`, `BTC/USD`, `ETH/USD`, `JUP/USD`, or `BONK/USD`, target strike price (pre-filled from live `/api/price`), condition (`>` or `<`), and expiry (`1h`, `4h`, `24h`).
+   - Encodes a deterministic on-chain title (`ASSET>$STRIKE @EXPIRY_TS`, `<= 64` bytes) and displays the exact Pyth Feed ID (`0x...`) so settlement is 100% verifiable.
+2. **Group / Friend Call (Transparent Authority):**
+   - Custom binary YES/NO question, resolution source URL, and deadline.
+   - Explicitly displays the `resolution_authority` wallet address on the vault and market cards before anyone commits USDC.
+
+### Viral Distribution Loop
+- **15-Second Onboarding:** Built-in `+1k mUSDC` Devnet faucet ([`/api/faucet`](callout/app/api/faucet/route.ts)) in the header, plus an automatic `"Need Devnet SOL for gas?"` banner when connected wallets hold `< 0.01 SOL` ([`Header.tsx`](callout/components/Header.tsx)).
+- **Telegram Mini App Ready:** Initializes `@twa-dev/sdk` safely on the client ([`Providers.tsx`](callout/components/Providers.tsx)) with an automatic `"Open in Browser to Sign →"` fallback banner inside Telegram WebView if no injected Solana wallet is detected.
+- **Shareable Receipt Cards:** Every vault, live market, and resolved position includes a downloadable PNG Receipt Card (HTML5 Canvas) plus 1-click Telegram, X, and URL sharing with Solana Explorer Devnet tx links ([`ReceiptCard.tsx`](callout/components/ReceiptCard.tsx)).
 
 ---
 
-## Architectural Decoupling
+## 3. Why Solana & Why PREDICT `pm-AMM`
+
+### Why Solana
+- **Micro-Bet Economics:** On high-gas chains, a $5–$10 friend-group bet is eaten by transaction fees. Solana's sub-second finality and fraction-of-a-cent fees make short-expiry micro-markets viable.
+- **Mobile + Chat Native:** Fast confirmation and Wallet Adapter support (Phantom, Solflare) let users move from a Telegram chat link to an on-chain swap in seconds.
+
+### Why PREDICT `pm-AMM` over Order Books / LMSR / Parimutuel
+- **Commitment Vaults:** Solve cold-start liquidity without market makers—the group itself commits YES/NO during the commit window to crowd-set opening odds. If the minimum USDC threshold is not met, committers claim a 1:1 refund (`refundCommit`).
+- **Dynamic Liquidity Decay ($L_t = L_0\sqrt{T-t}$):** Unlike static constant-product AMMs or LMSR, `pm-AMM` decays effective liquidity toward expiry, bounding Loss-Versus-Rebalancing (LVR) on short 1h–24h markets.
+- **Creator Fee Split (2% USDC-leg, 50/50):** Every USDC-leg swap pays a 2% fee split 50% to the protocol DAO and 50% to the market creator (`market.authority`)—turning group admins and callers into paid market hosts.
+
+---
+
+## 4. Full On-Chain Instruction & Feature Map
+
+| Layer | Wired Capabilities / Instructions | Implementation File |
+| :--- | :--- | :--- |
+| **Vault Lifecycle** | `createVault`, `vaultCommit`, `launchVaultMarket`, `claimCommitter`, `refundCommit` | [`callout/components/CreateCallOutModal.tsx`](callout/components/CreateCallOutModal.tsx), [`callout/app/market/[address]/page.tsx`](callout/app/market/%5Baddress%5D/page.tsx) |
+| **Market Trading & LP** | `swap` (`usdcToYes`, `usdcToNo`, `yesToUsdc`, `noToUsdc`), `redeemPair`, `depositLiquidity`, `withdrawLiquidity`, `claimLpResiduals`, `resolveMarket`, `claimWinnings` | [`callout/app/market/[address]/page.tsx`](callout/app/market/%5Baddress%5D/page.tsx), [`callout/lib/pm-amm.ts`](callout/lib/pm-amm.ts), [`callout/lib/pm-amm-helpers.ts`](callout/lib/pm-amm-helpers.ts) |
+| **Server-Side Price API** | `GET /api/price` — Pyth Hermes primary (`/v2/updates/price/latest` with `PYTH_API_KEY`) → CoinGecko Pro automatic fallback (`SOL`, `BTC`, `ETH`, `JUP`, `BONK`) | [`callout/app/api/price/route.ts`](callout/app/api/price/route.ts) |
+| **Server-Side Faucet Proxy** | `POST /api/faucet` — proxies `https://pm-amm-devnet.vercel.app/api/faucet` for 1-click 1,000 mUSDC + SOL drips; paired with `< 0.01 SOL` gas-faucet banner | [`callout/app/api/faucet/route.ts`](callout/app/api/faucet/route.ts), [`callout/components/Header.tsx`](callout/components/Header.tsx) |
+| **Feed & Expiry Filtering** | Unified `isMarketExpired`, `isVaultExpired`, and `formatCountdown` helpers; filters `$0.0` TVL dust and expired cards from the default Live feed while pinning CallOut-created markets first | [`callout/lib/pm-amm.ts`](callout/lib/pm-amm.ts), [`callout/components/FeedView.tsx`](callout/components/FeedView.tsx) |
+| **Traction & Profiles** | `TractionBar.tsx` explicitly labeled as global Devnet `pm-AMM` metrics (`pm-AMM Active Vaults`, `pm-AMM Live Pools`, `Devnet Pools & Commits`, `Devnet Active TVL`, `Devnet Unique Wallets`); `/profile/[wallet]` shows live creator pools, vaults, and Devnet txs | [`callout/components/TractionBar.tsx`](callout/components/TractionBar.tsx), [`callout/app/profile/[wallet]/page.tsx`](callout/app/profile/%5Bwallet%5D/page.tsx) |
+
+---
+
+## 5. Architectural Decoupling
 
 ```mermaid
 flowchart LR
@@ -73,33 +93,73 @@ flowchart LR
   SDK --> Program
 ```
 
-**Why this decoupling matters:**
-1. **Zero Client Secret Exposure:** `PYTH_API_KEY`, `COINGECKO_API_KEY`, and any test `PRIVATE_KEY` never enter `NEXT_PUBLIC_*` or client bundles.
-2. **Oracle Resilience:** `/api/price` transparently falls back from Pyth Hermes to CoinGecko Pro on `401`/`403`/`429` or network errors, returning `{ source: "pyth" | "coingecko" }` so live UI and settlement checks never stall.
-3. **Wallet-Free Judging:** Judges can inspect live Devnet markets, vaults, probabilities, traction metrics, and Explorer proofs without connecting a wallet.
+- **Zero Client Secret Exposure:** `PYTH_API_KEY`, `COINGECKO_API_KEY`, and any test `PRIVATE_KEY` never enter `NEXT_PUBLIC_*` or client bundles.
+- **Oracle Resilience:** `/api/price` falls back automatically from Pyth Hermes to CoinGecko Pro on `401`/`403`/`429` or network errors, returning `{ symbol, price, publishTime, source: "pyth" | "coingecko", feedId }`.
+- **Wallet-Free Proof Mode:** Judges can open `/` and `/market/[address]` without connecting a wallet to inspect live Devnet state, probabilities, spot vs. strike prices, and Explorer links.
 
 ---
 
-## Why Solana & Why PREDICT `pm-AMM`
+## 6. Verified Live Devnet E2E Proof & `/evidence` Artifacts
 
-- **Why Solana:** Micro-markets ($50–$5,000 depth) die on high-gas chains when a $5 call costs $3 in fees. Solana's sub-second confirmation and fraction-of-a-cent fees make 1-hour group-chat CallOuts economically viable.
-- **Why PREDICT `pm-AMM`:**
-  - **Commitment Vaults** solve cold-start liquidity: the group itself commits YES/NO before launch, setting opening odds without external market makers.
-  - **Dynamic Liquidity Decay ($L_t = L_0\sqrt{T-t}$)** protects LPs on short 1h–24h expiries by bounding loss-versus-rebalancing (LVR).
-  - **Creator Fee Split (2% USDC-leg, 50/50):** Group admins earn 1% of all swap volume on markets they host.
+Executed live on Solana Devnet with wallet `5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb` (`callout/scripts/e2e-devnet.ts`):
+
+| Step | Action / Account | Verified Result | Solana Explorer (Devnet) |
+| :--- | :--- | :--- | :--- |
+| **Faucet** | `POST /api/faucet` | `+1,000.00 mUSDC` funded | [Tx `5VfKqA...4bLa6`](https://explorer.solana.com/tx/5VfKqAUphypSEZDGSq85tGxZdMRLpXyGTYn2Bg3P4cDQNS7iNrAPbEyD33dQqRSmfFxxieo9WurEYJW5yj44bLa6?cluster=devnet) |
+| **Create Vault** | `createVault` (`SOL>$68.36 @1796360018`, min `20 mUSDC`) | Vault PDA: `HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq` | [Tx `2vDFD3...mNLpH`](https://explorer.solana.com/tx/2vDFD35qezxLf1BdjHx4Z4Y17cB7czQiuSrXiwBUKfj6KPS1aWY186HtEFRo4rKcpRtFX8fviMy7pCT1cDemNLpH?cluster=devnet) |
+| **Commit YES** | `vaultCommit` (`12 mUSDC` YES) | Total committed: `12 mUSDC` | [Tx `4Zmpmz...SYccjE`](https://explorer.solana.com/tx/4ZmpmzxaJCFehpstsSnuMGdkNhW9aXizjiXzXJs7kQafbShGANHBdezNJafjiGRFMoFKD4edkdsRVjxLiMSYccjE?cluster=devnet) |
+| **Commit NO** | `vaultCommit` (`10 mUSDC` NO) | Total committed: `22 mUSDC` (threshold met) | [Tx `3NHAph...xsMAH`](https://explorer.solana.com/tx/3NHAphGFe2BvNF1Cq4BwudNNEjekc5ayAVSUBoexDcpqoZxErUNrVYHVA1CPpxhFTignxhK6XxfZoCEYU9pxsMAH?cluster=devnet) |
+| **Launch Pool** | `launchVaultMarket` | Market PDA: `25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq` · Opening: **54.54% YES / 45.46% NO** | [Tx `5c8nDL...tXbyH`](https://explorer.solana.com/tx/5c8nDLEayRJqpB6eLu8YBkodN6ZMnunLYxfEfmCDmExTqBPWPxkLn1jYLKuyDrYseLyH7mm9tmkB7C8TK8UtXbyH?cluster=devnet) |
+| **Buy YES Swap** | `swap` (`usdcToYes`, `5 mUSDC`) | Post-swap: **61.42% YES / 38.58% NO** (assertion passed) | [Tx `5ZrtRC...1zqj3`](https://explorer.solana.com/tx/5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3?cluster=devnet) |
+
+### Saved Verification Logs
+- [`evidence/verify-live.log`](evidence/verify-live.log) — Live Devnet `pm-AMM` read (`5,679` markets, `29` vaults) + CoinGecko Pro fallback price check
+- [`evidence/e2e-devnet.log`](evidence/e2e-devnet.log) — Full Vault → Commit YES/NO → Launch → Swap E2E run log
+- [`evidence/build-check.log`](evidence/build-check.log) — `tsc --noEmit` + `next build` (0 errors)
 
 ---
 
-## Zero-Friction Verification & Local Setup
+## 7. Rubric Alignment Matrix
+
+### Solana Foundation Main Track
+| Criterion | How CallOut Delivers | Proof |
+| :--- | :--- | :--- |
+| **Real User Need** | Solves cold-start liquidity for $50–$5,000 Telegram/X micro-markets that CLOBs cannot list. | [`CreateCallOutModal.tsx`](callout/components/CreateCallOutModal.tsx) |
+| **Working End-to-End Demo** | Real Devnet transactions from faucet to vault launch to atomic swap, plus live Vercel + Telegram Mini App URLs. | [`evidence/e2e-devnet.log`](evidence/e2e-devnet.log) |
+| **Why Solana** | Sub-second finality and ~$0.00025 fees make $1–$20 short-expiry social bets viable. | [`Providers.tsx`](callout/components/Providers.tsx) |
+| **Execution Quality** | Zero mock data, wallet-free proof mode, accrual-aware quoting (`pm-amm-helpers.ts`), and 0-error `pnpm check`. | [`evidence/build-check.log`](evidence/build-check.log) |
+
+### PREDICT Spark Bounty
+| Criterion | How CallOut Delivers | Proof |
+| :--- | :--- | :--- |
+| **On-Chain Traction Mechanics** | Live Devnet `pm-AMM` metrics bar + caller profiles (`/profile/[wallet]`) reading directly from chain. | [`TractionBar.tsx`](callout/components/TractionBar.tsx) |
+| **Why `pm-AMM` over Order Books / LMSR** | Commitment Vaults crowd-set opening odds with zero MMs; $L_t = L_0\sqrt{T-t}$ bounds LVR on 1h–24h expiries. | [`pm-amm.ts`](callout/lib/pm-amm.ts) |
+| **Narrative & Creator Economy** | 2% USDC-leg swap fee split 50/50 turns group hosts into paid market creators. | [`app/profile/[wallet]/page.tsx`](callout/app/profile/%5Bwallet%5D/page.tsx) |
+| **Depth of Integration** | Wires all core Vault + Market + LP + Resolution instructions from `@pm-amm/sdk`. | [`app/market/[address]/page.tsx`](callout/app/market/%5Baddress%5D/page.tsx) |
+| **Product Today & Standalone Potential** | Live on Web + Telegram Mini App with downloadable PNG & social Receipt Cards. | [`ReceiptCard.tsx`](callout/components/ReceiptCard.tsx) |
+
+---
+
+## 8. Turnkey Local Setup & Verification
 
 ```bash
 cd callout
 pnpm install
-cp .env.example .env.local   # Add PYTH_API_KEY and COINGECKO_API_KEY
-pnpm verify:live && pnpm dev
+cp .env.example .env.local
 ```
 
-### Turnkey Verification Scripts & Saved Evidence
-- `pnpm verify:live` → [evidence/verify-live.log](evidence/verify-live.log) (Solana Devnet `pm-AMM` + Pyth/CoinGecko live feed check)
-- `pnpm e2e:devnet` → [evidence/e2e-devnet.log](evidence/e2e-devnet.log) (Full Vault → Commit YES/NO → Launch → Swap E2E proof)
-- `pnpm check` → [evidence/build-check.log](evidence/build-check.log) (`tsc --noEmit` + `next build` with 0 errors)
+Configure `callout/.env.local` (see [`callout/.env.example`](callout/.env.example)):
+- `NEXT_PUBLIC_SOLANA_RPC_URL=https://api.devnet.solana.com`
+- `NEXT_PUBLIC_PM_AMM_PROGRAM_ID=GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`
+- `NEXT_PUBLIC_COLLATERAL_MINT=3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`
+- `NEXT_PUBLIC_PYTH_HERMES_URL=https://hermes.pyth.network`
+- `PYTH_API_KEY=<your_pyth_terminal_key>` *(server-side only)*
+- `COINGECKO_API_KEY=<your_coingecko_key>` *(server-side fallback)*
+
+Run verification & dev server:
+```bash
+pnpm verify:live   # Verify Devnet pm-AMM + live price feed
+pnpm check         # Run tsc --noEmit && next build
+pnpm dev           # Start local app on http://localhost:3000
+pnpm e2e:devnet    # Optional: run full Devnet E2E lifecycle (requires PRIVATE_KEY in .env)
+```
