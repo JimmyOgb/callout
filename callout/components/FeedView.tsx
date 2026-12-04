@@ -22,7 +22,7 @@ import {
 } from "@/lib/pm-amm";
 import type { LivePriceResult } from "@/app/api/price/route";
 
-type FilterTab = "all" | "vaults" | "live" | "resolved";
+type FilterTab = "all" | "vaults" | "live" | "archive";
 
 export function FeedView() {
   const { setOpenCreateModal } = useCallOut();
@@ -80,9 +80,16 @@ export function FeedView() {
 
   const filteredVaults = useMemo(() => {
     if (!snapshot) return [];
-    if (tab === "live" || tab === "resolved") return [];
+    if (tab === "live") return [];
+    const now = Math.floor(Date.now() / 1000);
     return snapshot.vaults.filter((v) => {
-      if (tab === "vaults" && v.launched) return false;
+      const isExpiredOrLaunched =
+        v.launched || (v.commitEndTs <= now && v.totalUsdc < v.minTotalUsdc);
+      if (tab === "archive") {
+        if (!isExpiredOrLaunched) return false;
+      } else {
+        if (isExpiredOrLaunched) return false;
+      }
       if (q && !v.name.toLowerCase().includes(q) && !v.address.toLowerCase().includes(q)) {
         return false;
       }
@@ -94,8 +101,12 @@ export function FeedView() {
     if (!snapshot) return [];
     if (tab === "vaults") return [];
     return snapshot.markets.filter((m) => {
-      if (tab === "live" && (m.resolved || m.expired)) return false;
-      if (tab === "resolved" && !m.resolved) return false;
+      const isArchived = m.resolved || m.expired;
+      if (tab === "archive") {
+        if (!isArchived) return false;
+      } else {
+        if (isArchived) return false;
+      }
       if (q && !m.name.toLowerCase().includes(q) && !m.address.toLowerCase().includes(q)) {
         return false;
       }
@@ -140,10 +151,10 @@ export function FeedView() {
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: "all", label: "All" },
+                { id: "all", label: "All Live" },
                 { id: "vaults", label: "Commitment Vaults" },
                 { id: "live", label: "Live Markets" },
-                { id: "resolved", label: "Resolved" },
+                { id: "archive", label: "Expired / Settled" },
               ] as { id: FilterTab; label: string }[]
             ).map((t) => (
               <button
@@ -208,10 +219,11 @@ export function FeedView() {
         )}
 
         {/* Live & Resolved Markets Section */}
+        {(tab !== "vaults" || (filteredMarkets.length === 0 && filteredVaults.length === 0)) && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
-              {tab === "resolved" ? "Resolved Markets" : "pm-AMM Markets"} (
+              {tab === "archive" ? "Expired / Settled Markets" : "Live pm-AMM Markets"} (
               {filteredMarkets.length})
             </h2>
           </div>
@@ -225,11 +237,20 @@ export function FeedView() {
                 />
               ))}
             </div>
-          ) : filteredMarkets.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-400">
-              No markets match this filter. Launch a new CallOut above!
+          ) : filteredMarkets.length === 0 && filteredVaults.length === 0 ? (
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-8 text-center space-y-3">
+              <p className="text-xs text-zinc-400">
+                No {tab === "archive" ? "expired or settled" : "active"} CallOuts match this filter right now.
+              </p>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition cursor-pointer"
+              >
+                + Create CallOut
+              </button>
             </div>
-          ) : (
+          ) : filteredMarkets.length === 0 ? null : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMarkets.slice(0, 60).map((m) => (
                 <MarketCard key={m.address} market={m} />
@@ -237,6 +258,7 @@ export function FeedView() {
             </div>
           )}
         </section>
+        )}
       </main>
 
       <CreateCallOutModal
