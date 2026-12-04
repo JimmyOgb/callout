@@ -121,6 +121,29 @@ flowchart LR
 
 ---
 
+## Funds Escrow, Custody & Settlement Mechanics
+
+### Non-Custodial Program Escrow
+CallOut is **100% non-custodial on the app layer**—no backend server, API route, or operator wallet ever holds user funds. All collateral (`mUSDC`: [`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet)) is escrowed and settled exclusively by the on-chain **PREDICT `pm-AMM` program** ([`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) on Solana Devnet via [`callout/lib/pm-amm.ts`](callout/lib/pm-amm.ts) and [`callout/app/market/[address]/page.tsx`](callout/app/market/%5Baddress%5D/page.tsx).
+
+### 3-Stage Lifecycle of Escrowed Funds
+
+| Stage | Instructions & PDA Custody | How Funds Move & Exit |
+| :--- | :--- | :--- |
+| **1. Commitment Stage** | `createVault`, `vaultCommit` → **Vault PDA** (`CommitmentVaultAccount`) + per-user `CommitPositionAccount` | `mUSDC` is locked in the program-owned Vault PDA. If `minTotalUsdc` is not met by `commitEndTs` (or `marketEndTs` expires unlaunched), committers reclaim **100% of their `mUSDC`** via `refundCommit`. |
+| **2. Active Market Stage** | `launchVaultMarket`, `swap`, `depositLiquidity`, `withdrawLiquidity`, `redeemPair` → **Market Pool PDA** (`MarketAccount`) | When `minTotalUsdc` is met, `launchVaultMarket` atomically migrates escrowed collateral from the Vault PDA into the program-owned Market Pool PDA and mints `yesMint` / `noMint` SPL tokens. All `swap` and `depositLiquidity` collateral is held in the same on-chain pool PDA (LP shares tracked in `LpPositionAccount`). |
+| **3. Settlement & Redemption** | `resolveMarket` → `claimWinnings`, `claimCommitter`, `claimLpResiduals` | After `endTs`, `resolveMarket` sets the winning side (`yes` or `no`). Winners redeem **1 winning token = 1 `mUSDC` (0% fee)** via `claimWinnings`, vault committers claim their allocation via `claimCommitter`, and LPs withdraw remaining pool collateral via `claimLpResiduals` directly from the Market Pool PDA. |
+
+#### Resolution Mechanics: Pyth Price Calls vs. Group Calls
+- **Pyth Price Calls:** Encode a deterministic strike and expiry in the on-chain title (`ASSET>$STRIKE @EXPIRY_TS`) alongside the Pyth Feed ID. Once expired, the UI compares live spot vs. strike via `/api/price` (Pyth Hermes primary → CoinGecko Pro fallback) and displays the verifiable `pythSuggestedWinner`, while `market.authority` executes `resolveMarket`.
+- **Group Calls:** Display the creator's `resolution_authority` (`market.authority`) address and stated resolution source URL directly on the vault and market cards before anyone commits `mUSDC`; after `endTs`, `market.authority` calls `resolveMarket` to settle YES/NO.
+
+### Trust & Security Model
+- **Trustless (Enforced On-Chain by `pm-AMM`):** SPL `mUSDC` custody inside program-owned PDAs, `pm-AMM` $L_t = L_0\sqrt{T-t}$ pricing and 2% USDC-leg fee split (50% DAO / 50% `market.authority`), automatic 1:1 `refundCommit` if a vault misses its threshold, and deterministic post-resolution `claimWinnings` / `claimCommitter` / `claimLpResiduals` payout math.
+- **Authority-Gated (`market.authority`):** Calling `resolveMarket(marketPda, side)` after `endTs` is gated on-chain to the creator wallet (`market.authority`), which is surfaced upfront on every vault and market card before users commit funds.
+
+---
+
 ## 6. Verified Live Devnet E2E Proof & `/evidence` Artifacts
 
 Executed live on Solana Devnet with wallet `5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb` (`callout/scripts/e2e-devnet.ts`):
