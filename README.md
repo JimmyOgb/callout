@@ -18,6 +18,28 @@
 
 ---
 
+## How to Test (60-Second Judge Guide)
+
+### Path 1: Zero-Wallet Inspection (30 Seconds)
+1. Open **`https://callout-tau.vercel.app`** — no wallet required to browse live Devnet `pm-AMM` vaults, active pools, and real-time countdowns.
+2. Open our verified E2E market directly: **`https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq`** to inspect live YES/NO odds, spot-vs-strike tracking, and the shareable **Receipt Card**.
+3. Open **`https://t.me/CallOutMarketsBot/app`** in Telegram to test the native Mini App view (includes automatic *"Open in Browser to Sign"* fallback when no injected wallet is present).
+
+### Path 2: Full Interactive Devnet Test (2 Minutes — Built-In Faucet)
+1. Switch Phantom, Solflare, or Backpack to **Solana Devnet**.
+2. Connect your wallet on **`https://callout-tau.vercel.app`**.
+3. **Get Test Funds (1 Click):** Click **`+1k mUSDC Faucet`** in the top header to mint **1,000 Devnet mUSDC** (`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`) directly to your wallet.
+   - *Need Devnet SOL for gas?* If your balance is `< 0.01 SOL`, the header automatically shows a one-click gas banner linking to `https://faucet.solana.com` (or use `solana airdrop 1 --url devnet`).
+4. **Execute a Live Action:**
+   - **Trade:** Open any active market in the Live feed, swap `mUSDC → YES/NO`, watch probabilities update on-chain, and download a **Receipt Card PNG**.
+   - **Create:** Click **`+ New CallOut`** to launch a **Pyth Price Call** (auto-filled live spot price via `/api/price`) or a custom **Group Call** Commitment Vault.
+
+### Path 3: Inspect Verified On-Chain E2E Proof & Run Locally
+- **Verified E2E Test Wallet (Public Devnet Address):** `5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb` (inspect all Vault → Commit → Launch → Swap transactions directly on Solana Explorer Devnet or in [`evidence/e2e-devnet.log`](evidence/e2e-devnet.log)).
+- **Local Verification:** Copy `callout/.env.example` → `callout/.env.local`, run `pnpm install`, then run `pnpm verify:live` and `pnpm check`.
+
+---
+
 ## 2. The Real-World Gap & CallOut's Solution
 
 ### Why Order Books Fail Group Chats
