@@ -18,6 +18,7 @@ import {
   PM_AMM_PROGRAM_ID,
   SOLANA_RPC_URL,
   USDC_DECIMALS,
+  parsePythCallName,
 } from "@/lib/constants";
 import { marketState } from "@/lib/pm-amm-helpers";
 
@@ -112,6 +113,7 @@ export interface MarketItem {
   name: string;
   account: MarketAccount;
   yesPrice: number;
+  endTs: number;
   secondsLeft: number;
   expired: boolean;
   resolved: boolean;
@@ -119,6 +121,46 @@ export interface MarketItem {
   lEff: number;
   lZero: number;
   liquidityUsdc: number;
+  isCallOut: boolean;
+}
+
+export function normalizeUnixSeconds(ts: number): number {
+  return ts > 1e12 ? Math.floor(ts / 1000) : Math.floor(ts);
+}
+
+export function isMarketExpired(
+  market: Pick<MarketItem, "resolved" | "endTs">,
+  nowSec = Math.floor(Date.now() / 1000)
+): boolean {
+  return market.resolved || normalizeUnixSeconds(market.endTs) <= nowSec;
+}
+
+export function isVaultExpired(
+  vault: Pick<VaultItem, "launched" | "commitEndTs" | "marketEndTs" | "totalUsdc" | "minTotalUsdc">,
+  nowSec = Math.floor(Date.now() / 1000)
+): boolean {
+  const commitEnd = normalizeUnixSeconds(vault.commitEndTs);
+  const marketEnd = normalizeUnixSeconds(vault.marketEndTs);
+  if (vault.launched) return true;
+  if (marketEnd <= nowSec) return true;
+  // If commit window ended without meeting minTotalUsdc, it is expired/refundable
+  if (commitEnd <= nowSec && vault.totalUsdc < vault.minTotalUsdc) return true;
+  return false;
+}
+
+export function formatCountdown(
+  endTs: number,
+  nowSec = Math.floor(Date.now() / 1000)
+): string {
+  const remaining = normalizeUnixSeconds(endTs) - nowSec;
+  if (remaining <= 0) return "Expired";
+  const days = Math.floor(remaining / 86400);
+  const hours = Math.floor((remaining % 86400) / 3600);
+  const mins = Math.floor((remaining % 3600) / 60);
+  if (days > 0) return `${days}d ${hours}h left`;
+  if (hours > 0) return `${hours}h ${mins}m left`;
+  if (mins > 0) return `${mins}m left`;
+  return `${remaining}s left`;
 }
 
 export interface VaultItem {
@@ -168,40 +210,49 @@ export async function fetchLiveFeedSnapshot(): Promise<LiveFeedSnapshot> {
   let totalLiquidityUsdc = 0;
 
   const markets: MarketItem[] = rawMarkets.map(({ publicKey, account }) => {
+    const endTs = normalizeUnixSeconds(account.endTs.toNumber());
     const st = marketState(account, now);
     const lZero = i80f48ToNumber(account.lZero);
     // Approximate pool collateral/TVL from active reserves (in 6-dp USDC)
     const liquidityUsdc = Math.max(st.x, st.y) / 10 ** USDC_DECIMALS;
+    const name = decodeName(account.name);
+    const expired = account.resolved || endTs <= now;
     walletSet.add(account.authority.toBase58());
 
     if (account.resolved) {
       resolvedMarkets += 1;
-    } else if (!st.expired) {
+    } else if (!expired) {
       liveMarkets += 1;
       totalLiquidityUsdc += liquidityUsdc;
     }
 
     return {
       address: publicKey.toBase58(),
-      name: decodeName(account.name),
+      name,
       account,
       yesPrice: st.price,
-      secondsLeft: st.secondsLeft,
-      expired: st.expired,
+      endTs,
+      secondsLeft: Math.max(0, endTs - now),
+      expired,
       resolved: account.resolved,
       winner: st.winner,
       lEff: st.lEff,
       lZero,
       liquidityUsdc,
+      isCallOut: Boolean(parsePythCallName(name)),
     };
   });
 
-  // Sort: live unresolved first (soonest to expire or newest), then expired unresolved, then resolved
+  // Sort: CallOut-created markets first, then live markets by soonest upcoming expiry, then archived
   markets.sort((a, b) => {
-    const score = (m: MarketItem) => (!m.resolved && !m.expired ? 0 : !m.resolved ? 1 : 2);
-    const diff = score(a) - score(b);
-    if (diff !== 0) return diff;
-    return b.account.startTs.toNumber() - a.account.startTs.toNumber();
+    const aLive = !isMarketExpired(a, now);
+    const bLive = !isMarketExpired(b, now);
+    if (aLive !== bLive) return aLive ? -1 : 1;
+    if (aLive && bLive) {
+      if (a.isCallOut !== b.isCallOut) return a.isCallOut ? -1 : 1;
+      return a.endTs - b.endTs;
+    }
+    return b.endTs - a.endTs;
   });
 
   let activeVaults = 0;

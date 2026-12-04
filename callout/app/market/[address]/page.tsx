@@ -22,7 +22,7 @@ import {
   type MarketAccount,
   type SwapDirection,
 } from "@pm-amm/sdk";
-import { formatTimeRemaining, i80f48ToNumber } from "@pm-amm/sdk/math";
+import { i80f48ToNumber } from "@pm-amm/sdk/math";
 import { Header } from "@/components/Header";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { useCallOut } from "@/components/Providers";
@@ -37,6 +37,7 @@ import {
 import {
   fetchUserCommitPosition,
   fetchUserMarketBalances,
+  formatCountdown,
   formatPmAmmError,
   getReadOnlyClient,
   getSignerClient,
@@ -456,7 +457,7 @@ function VaultDetailSection({
             {vault.launched
               ? "Launched to pm-AMM"
               : commitSecsLeft > 0
-              ? `Commit window: ${formatTimeRemaining(commitSecsLeft)}`
+              ? `Commit window: ${formatCountdown(vault.commitEndTs.toNumber(), now)}`
               : "Commit window closed"}
           </span>
         </div>
@@ -719,7 +720,7 @@ function MarketDetailSection({
               ? `Resolved: ${mState.winner?.toUpperCase()}`
               : mState.expired
               ? "Expired — Ready to Resolve"
-              : `${formatTimeRemaining(mState.secondsLeft)} left`}
+              : formatCountdown(market.endTs.toNumber())}
           </span>
         </div>
 

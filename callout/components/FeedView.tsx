@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Flame, RefreshCw, Search, Shield, Sparkles } from "lucide-react";
-import { formatTimeRemaining } from "@pm-amm/sdk/math";
 import { Header } from "@/components/Header";
 import { TractionBar } from "@/components/TractionBar";
 import { CreateCallOutModal } from "@/components/CreateCallOutModal";
@@ -16,6 +15,9 @@ import {
 } from "@/lib/constants";
 import {
   fetchLiveFeedSnapshot,
+  formatCountdown,
+  isMarketExpired,
+  isVaultExpired,
   type LiveFeedSnapshot,
   type MarketItem,
   type VaultItem,
@@ -83,12 +85,11 @@ export function FeedView() {
     if (tab === "live") return [];
     const now = Math.floor(Date.now() / 1000);
     return snapshot.vaults.filter((v) => {
-      const isExpiredOrLaunched =
-        v.launched || (v.commitEndTs <= now && v.totalUsdc < v.minTotalUsdc);
+      const archived = isVaultExpired(v, now);
       if (tab === "archive") {
-        if (!isExpiredOrLaunched) return false;
+        if (!archived) return false;
       } else {
-        if (isExpiredOrLaunched) return false;
+        if (archived) return false;
       }
       if (q && !v.name.toLowerCase().includes(q) && !v.address.toLowerCase().includes(q)) {
         return false;
@@ -100,12 +101,15 @@ export function FeedView() {
   const filteredMarkets = useMemo(() => {
     if (!snapshot) return [];
     if (tab === "vaults") return [];
+    const now = Math.floor(Date.now() / 1000);
     return snapshot.markets.filter((m) => {
-      const isArchived = m.resolved || m.expired;
+      const archived = isMarketExpired(m, now);
       if (tab === "archive") {
-        if (!isArchived) return false;
+        if (!archived) return false;
       } else {
-        if (isArchived) return false;
+        if (archived) return false;
+        // Hide $0.0 TVL dust from default live feed unless searching
+        if (!q && m.liquidityUsdc < 0.05) return false;
       }
       if (q && !m.name.toLowerCase().includes(q) && !m.address.toLowerCase().includes(q)) {
         return false;
@@ -302,10 +306,10 @@ function VaultCard({ vault }: { vault: VaultItem }) {
             {vault.launched
               ? "Launched"
               : secsLeft > 0
-              ? `Commit ${formatTimeRemaining(secsLeft)}`
+              ? `Commit ${formatCountdown(vault.commitEndTs, now)}`
               : vault.totalUsdc >= vault.minTotalUsdc
               ? "Ready to Launch"
-              : "Refundable"}
+              : "Expired / Refundable"}
           </span>
         </div>
 
@@ -367,14 +371,14 @@ function MarketCard({ market }: { market: MarketItem }) {
             <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300 border border-emerald-500/30">
               Resolved: {market.winner?.toUpperCase()}
             </span>
-          ) : market.expired ? (
+          ) : isMarketExpired(market) ? (
             <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
-              Awaiting Resolve
+              Expired · Awaiting Resolve
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400">
               <Clock className="h-3 w-3" />
-              {formatTimeRemaining(market.secondsLeft)}
+              {formatCountdown(market.endTs)}
             </span>
           )}
         </div>
