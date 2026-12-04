@@ -13,25 +13,25 @@ export function TractionBar({
 }) {
   const items = [
     {
-      label: "Active Vaults",
+      label: "pm-AMM Active Vaults",
       value: metrics ? metrics.activeVaults.toLocaleString() : "—",
       icon: Layers,
       accent: "text-amber-400",
     },
     {
-      label: "Live Markets",
+      label: "pm-AMM Live Pools",
       value: metrics ? metrics.liveMarkets.toLocaleString() : "—",
       icon: Activity,
       accent: "text-emerald-400",
     },
     {
-      label: "Total Pools & Commits",
+      label: "Devnet Pools & Commits",
       value: metrics ? metrics.totalCommitsAndPools.toLocaleString() : "—",
       icon: ShieldCheck,
       accent: "text-sky-400",
     },
     {
-      label: "Active Pool TVL",
+      label: "Devnet Active TVL",
       value: metrics
         ? `$${metrics.totalLiquidityUsdc.toLocaleString(undefined, {
             maximumFractionDigits: 0,
@@ -41,7 +41,7 @@ export function TractionBar({
       accent: "text-emerald-300",
     },
     {
-      label: "Unique Callers",
+      label: "Devnet Unique Wallets",
       value: metrics ? metrics.uniqueWallets.toLocaleString() : "—",
       icon: Users,
       accent: "text-violet-400",
