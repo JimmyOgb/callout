@@ -1,0 +1,33 @@
+$ pnpm exec tsc --noEmit && pnpm build
+$ next build
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 1003ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.6s
+  Running TypeScript ...
+  Finished TypeScript in 14.1s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/6) ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+(node:688) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 3 workers (1/6) 
+  Generating static pages using 3 workers (2/6) 
+  Generating static pages using 3 workers (4/6) 
+✓ Generating static pages using 3 workers (6/6) in 1694ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/faucet
+├ ƒ /api/price
+├ ƒ /market/[address]
+└ ƒ /profile/[wallet]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

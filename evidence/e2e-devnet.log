@@ -1,0 +1,31 @@
+Server ready on http://localhost:3011
+=== STEP 1: Faucet & Balance Check ===
+Wallet PublicKey: 5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb
+Before: SOL=2.5000, mUSDC=1000.00
+Faucet Tx (prior funding): 5VfKqAUphypSEZDGSq85tGxZdMRLpXyGTYn2Bg3P4cDQNS7iNrAPbEyD33dQqRSmfFxxieo9WurEYJW5yj44bLa6
+Skipping faucet call (mUSDC already >= 50).
+
+=== STEP 2: Create 1-Hour Pyth Price Call (Vault) + Commit YES ===
+Live SOL Price: $68.36 (source=coingecko)
+Deterministic Vault Title: SOL>$68.36 @1796360018
+Vault PDA: HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq
+createVault Tx: 2vDFD35qezxLf1BdjHx4Z4Y17cB7czQiuSrXiwBUKfj6KPS1aWY186HtEFRo4rKcpRtFX8fviMy7pCT1cDemNLpH
+vaultCommit YES (12 mUSDC) Tx: 4ZmpmzxaJCFehpstsSnuMGdkNhW9aXizjiXzXJs7kQafbShGANHBdezNJafjiGRFMoFKD4edkdsRVjxLiMSYccjE
+
+=== STEP 3: Commit NO (10 mUSDC) & Launch Market ===
+vaultCommit NO (10 mUSDC) Tx: 3NHAphGFe2BvNF1Cq4BwudNNEjekc5ayAVSUBoexDcpqoZxErUNrVYHVA1CPpxhFTignxhK6XxfZoCEYU9pxsMAH
+Waiting 59s for commit window to close (commitEndTs=1796356422)...
+Launched Market PDA: 25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq
+launchVaultMarket Tx: 5c8nDLEayRJqpB6eLu8YBkodN6ZMnunLYxfEfmCDmExTqBPWPxkLn1jYLKuyDrYseLyH7mm9tmkB7C8TK8UtXbyH
+Market Title: "SOL>$68.36 @1796360018"
+Pre-swap Probability: YES=54.54% / NO=45.46%
+
+=== STEP 4: Execute Buy YES Swap (5 mUSDC) & Verify Probability Shift ===
+swap (usdcToYes, 5 mUSDC) Tx: 5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3
+Post-swap Probability: YES=61.42% / NO=38.58%
+ASSERTION PASSED: YES probability increased post-swap!
+UI Route Check: /market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq -> HTTP 200
+UI Route Check: /market/HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq -> HTTP 200
+LIVE_MARKET_URL=http://localhost:3011/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq
+LIVE_VAULT_URL=http://localhost:3011/market/HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq
+SWAP_TX=5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3

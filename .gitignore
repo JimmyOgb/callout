@@ -1,0 +1,11 @@
+.env
+.env*
+!.env.example
+.vercel
+callout/.vercel
+callout/node_modules
+callout/.next
+callout/out
+callout/build
+*.tsbuildinfo
+.DS_Store
