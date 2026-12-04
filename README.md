@@ -6,7 +6,7 @@
 
 | Artifact | Value / Proof |
 | :--- | :--- |
-| **Live App URL** | `[VERCEL_URL]` |
+| **Live App URL** | [https://callout-tau.vercel.app](https://callout-tau.vercel.app) |
 | **Demo Video** | `[DEMO_VIDEO_URL]` |
 | **Wallet-Free Proof Market** | `/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq` ([Solana Explorer](https://explorer.solana.com/address/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq?cluster=devnet)) |
 | **Verified `pm-AMM` Program ID** | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ([Solana Explorer](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) |
