@@ -148,10 +148,14 @@ export default function MarketOrVaultPage() {
   // Market derived state
   const mState = useMemo(() => (market ? marketState(market) : null), [market]);
   const quote = useMemo(() => {
-    if (!market || !mState || mState.resolved) return null;
+    if (!market || !mState || mState.resolved || mState.expired) return null;
     const raw = Math.floor((Number(amountInput) || 0) * 10 ** USDC_DECIMALS);
     if (raw <= 0) return null;
-    return quoteSwap(market, tradeDir, raw);
+    try {
+      return quoteSwap(market, tradeDir, raw);
+    } catch {
+      return null;
+    }
   }, [market, mState, amountInput, tradeDir]);
 
   const title = market

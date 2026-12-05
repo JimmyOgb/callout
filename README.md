@@ -18,6 +18,16 @@
 
 ---
 
+## Visual Walkthrough (Live Production Captures)
+
+| Live Feed & Global `pm-AMM` TractionBar | 2-Lane Commitment Vault Launcher |
+| :---: | :---: |
+| ![CallOut Live Feed and TractionBar](docs/screenshots/01-live-feed.png) | ![CallOut 2-Lane Vault Launcher](docs/screenshots/02-vault-launcher.png) |
+| **Verified Market & Pyth Spot Tracker** | **Mobile / Telegram Mini App View** |
+| ![Verified Market and Receipt Card](docs/screenshots/03-verified-market.png) | ![Mobile and Telegram Mini App View](docs/screenshots/04-mobile-view.png) |
+
+---
+
 ## How to Test (60-Second Judge Guide)
 
 ### Path 1: Zero-Wallet Inspection (30 Seconds)
