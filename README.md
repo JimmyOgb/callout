@@ -9,12 +9,26 @@
 
 | Resource | Live Link / Identifier |
 | :--- | :--- |
-| **Live Web App** | [https://callout-tau.vercel.app](https://callout-tau.vercel.app) |
-| **Telegram Mini App** | [https://t.me/CallOutMarketsBot/app](https://t.me/CallOutMarketsBot/app) |
-| **Wallet-Free Proof Market** | [https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq](https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq) |
+| **Overview (`/`)** | [https://callout-tau.vercel.app/](https://callout-tau.vercel.app/) |
+| **Live App (`/app`)** | [https://callout-tau.vercel.app/app](https://callout-tau.vercel.app/app) |
+| **On-Chain Proof Verifier (`/proof`)** | [https://callout-tau.vercel.app/proof](https://callout-tau.vercel.app/proof) |
+| **Verified Market (`/market/[address]`)** | [https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq](https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq) |
+| **Telegram Mini App** | [https://t.me/CallOutMarketsBot/app](https://t.me/CallOutMarketsBot/app) *(auto-routes directly into `/app`)* |
 | **Demo Video** | [https://youtu.be/h2xtDAW1hHo?si=36idWwD4bLivbHYR](https://youtu.be/h2xtDAW1hHo?si=36idWwD4bLivbHYR) |
 | **Solana Devnet Program ID** | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ([Solana Explorer](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) |
 | **Collateral Mint (Devnet mUSDC)** | `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ` ([Solana Explorer](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet)) |
+
+---
+
+## How to Navigate CallOut
+
+| Route | What You'll Find | Wallet Needed? |
+|---|---|---|
+| **`/` (Overview)** | Product walkthrough (`01 → 04`), live Devnet chain-state readout, and live `/api/price` ticker. | No |
+| **`/app` (Live Workspace)** | Active Commitment Vaults, live `pm-AMM` markets, `+1k mUSDC` Devnet faucet, and `+ New CallOut` launcher with 3 one-click presets and a validation guard test. | Browse: No · Trade/Launch: Yes |
+| **`/proof` (On-Chain Verifier)** | Read-only Devnet verification of the `pm-AMM` program, `mUSDC` mint, Vault PDA, Market PDA, verified swap tx, and `/api/price` oracle health. | No |
+| **`/market/[address]`** | Direct market view with live spot-vs-strike tracker, swap quote/execution, resolution state, and shareable Receipt Card PNG. | Browse: No · Swap/Claim: Yes |
+| **Telegram (`@CallOutMarketsBot/app`)** | Detects Telegram WebApp context and opens `/app` directly for mobile trading. | Browse: No · Trade: Yes |
 
 ---
 
@@ -31,17 +45,18 @@
 ## How to Test (60-Second Judge Guide)
 
 ### Path 1: Zero-Wallet Inspection (30 Seconds)
-1. Open **`https://callout-tau.vercel.app`** — no wallet required to browse live Devnet `pm-AMM` vaults, active pools, and real-time countdowns.
-2. Open our verified E2E market directly: **`https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq`** to inspect live YES/NO odds, spot-vs-strike tracking, and the shareable **Receipt Card**.
-3. Open **`https://t.me/CallOutMarketsBot/app`** in Telegram to test the native Mini App view (includes automatic *"Open in Browser to Sign"* fallback when no injected wallet is present).
+1. Open **`https://callout-tau.vercel.app/`** for the `01 → 04` mechanism walkthrough and live Devnet chain-state widget, or jump straight to **`https://callout-tau.vercel.app/proof`** to verify the `pm-AMM` program, `mUSDC` mint, Vault/Market PDAs, swap tx, and `/api/price` oracle health with no wallet required.
+2. Open **`https://callout-tau.vercel.app/app`** — no wallet required to browse live Devnet `pm-AMM` vaults, active pools, and real-time countdowns. `/app` runs visibility-aware background polling (live prices every 60s, on-chain Devnet state every 120s) and automatically removes expired events from the active feed every 15s (moving them to the **Expired / Settled** tab while keeping direct `/market/[address]` links accessible).
+3. Open our verified E2E market directly: **`https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq`** to inspect live YES/NO odds, spot-vs-strike tracking, and the shareable **Receipt Card**.
+4. Open **`https://t.me/CallOutMarketsBot/app`** in Telegram to test the native Mini App view (auto-routes directly into `/app` and includes an automatic *"Open in Browser to Sign"* fallback when no injected wallet is present).
 
 ### Path 2: Full Interactive Devnet Test (2 Minutes — Built-In Faucet)
-- **Step 1 — Switch Wallet to Solana Devnet:** Open Phantom, Solflare, or Backpack and switch the network to **Solana Devnet**, then connect on **`https://callout-tau.vercel.app`**.
+- **Step 1 — Switch Wallet to Solana Devnet:** Open Phantom, Solflare, or Backpack and switch the network to **Solana Devnet**, then connect on **`https://callout-tau.vercel.app/app`**.
 - **Step 2 — Claim Devnet SOL for Gas:** Go to **`https://faucet.solana.com/`** (signing in with GitHub unlocks higher Devnet limits, since public RPC CLI airdrops are often rate-limited) and request Devnet SOL for your wallet. If your connected balance is `< 0.01 SOL`, CallOut's header also surfaces a direct gas-faucet banner automatically.
 - **Step 3 — Claim 1,000 Devnet mUSDC (1 Click):** Click **`+1k mUSDC Faucet`** in the CallOut top header. `/api/faucet` automatically creates your Associated Token Account (if needed) and mints **1,000 Devnet mUSDC** (`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`) directly to your wallet so you can immediately swap or fund a Commitment Vault.
 - **Step 4 — Execute a Live Action:**
-  - **Trade:** Open any active market in the Live feed, swap `mUSDC → YES/NO`, watch probabilities update on-chain, and download a **Receipt Card PNG**.
-  - **Create:** Click **`+ New CallOut`** to launch a **Pyth Price Call** (auto-filled live spot price via `/api/price`) or a custom **Group Call** Commitment Vault.
+  - **Trade:** Open any active market in `/app`, swap `mUSDC → YES/NO`, watch probabilities update on-chain, and download a **Receipt Card PNG**.
+  - **Create (or Test Presets & Validation Guard):** Click **`+ New CallOut`** inside `/app` to use any of the 3 one-click sample presets (*SOL +5% in 1h (Pyth)*, *BTC Breakout Tonight (Pyth)*, *Group Call: Demo Bet*) or click **`Simulate Invalid Strike / Dust Vault`** to test form validation without submitting a transaction.
 
 ### Path 3: Inspect Verified On-Chain E2E Proof & Run Locally
 - **Verified E2E Test Wallet (Public Devnet Address):** `5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb` (inspect all Vault → Commit → Launch → Swap transactions directly on Solana Explorer Devnet or in [`evidence/e2e-devnet.log`](evidence/e2e-devnet.log)).
@@ -101,7 +116,7 @@ Any user can launch a `pm-AMM` Commitment Vault in 10 seconds ([`CreateCallOutMo
 ```mermaid
 flowchart LR
   subgraph Presentation["Presentation Layer (Browser / Telegram Mini App)"]
-    UI["Next.js App Router\n(/, /market/[address], /profile/[wallet])"]
+    UI["Next.js App Router\n(/, /app, /proof, /market/[address], /profile/[wallet])"]
     TWA["@twa-dev/sdk + Wallet Adapter\n(Wallet-Free Proof Mode + Phantom/Solflare)"]
     Receipt["Shareable Receipt Card\n(PNG Canvas / Telegram / X)"]
   end
