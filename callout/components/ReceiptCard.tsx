@@ -101,10 +101,10 @@ export function ReceiptCard({
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
-      <div className="flex items-center justify-between">
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-300">
-          <Share2 className="h-4 w-4 text-emerald-400" />
+          <Share2 className="h-4 w-4 text-emerald-400 shrink-0" />
           Shareable Receipt Card
         </div>
         <span className="rounded bg-zinc-800 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
@@ -112,8 +112,8 @@ export function ReceiptCard({
         </span>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 space-y-1.5 text-xs">
-        <div className="font-semibold text-zinc-100">{title}</div>
+      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 space-y-1.5 text-xs min-w-0">
+        <div className="font-semibold text-zinc-100 break-words">{title}</div>
         <div className="flex items-center gap-4 font-mono text-xs">
           <span className="text-emerald-400">YES {yesPct}%</span>
           <span className="text-rose-400">NO {100 - yesPct}%</span>

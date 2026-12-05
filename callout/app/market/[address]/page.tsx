@@ -166,11 +166,11 @@ export default function MarketOrVaultPage() {
   const pythMeta = parsePythCallName(title);
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-950">
+    <div className="min-h-screen flex flex-col bg-[#071A14]">
       <Header />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 space-y-5">
-        <div className="flex items-center justify-between">
+      <main className="mx-auto w-full max-w-5xl flex-1 min-w-0 px-4 py-5 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white"
@@ -210,15 +210,15 @@ export default function MarketOrVaultPage() {
         )}
 
         {lastTx && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-center justify-between">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex flex-wrap items-center justify-between gap-2">
             <span>Transaction confirmed on Solana Devnet!</span>
             <a
               href={explorerTxUrl(lastTx)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-sky-400 underline font-mono"
+              className="inline-flex items-center gap-1 text-sky-400 underline font-mono break-all"
             >
-              {shortenAddress(lastTx, 6)} <ExternalLink className="h-3 w-3" />
+              {shortenAddress(lastTx, 6)} <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
           </div>
         )}
@@ -226,12 +226,12 @@ export default function MarketOrVaultPage() {
         {/* Pyth Live Tracker Banner */}
         {pythMeta && (
           <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0 flex-1">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 shrink-0" />
                 Pyth Price Call ({SUPPORTED_ASSETS[pythMeta.asset].pair})
               </div>
-              <div className="text-xs text-zinc-300">
+              <div className="text-xs text-zinc-300 break-words">
                 Target:{" "}
                 <strong className="font-mono text-white">
                   {pythMeta.direction} ${pythMeta.strike.toFixed(SUPPORTED_ASSETS[pythMeta.asset].decimals)}
@@ -242,7 +242,7 @@ export default function MarketOrVaultPage() {
                   </span>
                 )}
               </div>
-              <div className="font-mono text-[10px] text-zinc-400">
+              <div className="font-mono text-[10px] text-zinc-400 break-all">
                 Feed ID: 0x{pythMeta.feedId}
               </div>
             </div>
@@ -466,7 +466,7 @@ function VaultDetailSection({
           </span>
         </div>
 
-        <h1 className="text-xl font-bold text-white">{title}</h1>
+        <h1 className="text-xl font-bold text-white break-words">{title}</h1>
 
         {!pythMeta && (
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-300 flex items-center gap-2">
@@ -728,7 +728,7 @@ function MarketDetailSection({
           </span>
         </div>
 
-        <h1 className="text-xl font-bold text-white">{title}</h1>
+        <h1 className="text-xl font-bold text-white break-words">{title}</h1>
 
         <div className="space-y-2">
           <div className="flex justify-between font-mono text-sm font-bold">
@@ -769,8 +769,8 @@ function MarketDetailSection({
       {/* Trading & LP Grid */}
       <div className="grid gap-4 md:grid-cols-2">
         {/* Atomic Trade Panel */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-white">Trade Outcome</h2>
             <span className="text-[11px] text-zinc-400">2% fee (1% DAO / 1% Creator)</span>
           </div>
