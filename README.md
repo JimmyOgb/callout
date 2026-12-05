@@ -12,7 +12,7 @@
 | **Live Web App** | [https://callout-tau.vercel.app](https://callout-tau.vercel.app) |
 | **Telegram Mini App** | [https://t.me/CallOutMarketsBot/app](https://t.me/CallOutMarketsBot/app) |
 | **Wallet-Free Proof Market** | [https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq](https://callout-tau.vercel.app/market/25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq) |
-| **Demo Video** | `[DEMO_VIDEO_URL]` |
+| **Demo Video** | [https://youtu.be/h2xtDAW1hHo?si=36idWwD4bLivbHYR](https://youtu.be/h2xtDAW1hHo?si=36idWwD4bLivbHYR) |
 | **Solana Devnet Program ID** | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ([Solana Explorer](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet)) |
 | **Collateral Mint (Devnet mUSDC)** | `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ` ([Solana Explorer](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet)) |
 
@@ -36,13 +36,12 @@
 3. Open **`https://t.me/CallOutMarketsBot/app`** in Telegram to test the native Mini App view (includes automatic *"Open in Browser to Sign"* fallback when no injected wallet is present).
 
 ### Path 2: Full Interactive Devnet Test (2 Minutes — Built-In Faucet)
-1. Switch Phantom, Solflare, or Backpack to **Solana Devnet**.
-2. Connect your wallet on **`https://callout-tau.vercel.app`**.
-3. **Get Test Funds (1 Click):** Click **`+1k mUSDC Faucet`** in the top header to mint **1,000 Devnet mUSDC** (`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`) directly to your wallet.
-   - *Need Devnet SOL for gas?* If your balance is `< 0.01 SOL`, the header automatically shows a one-click gas banner linking to `https://faucet.solana.com` (or use `solana airdrop 1 --url devnet`).
-4. **Execute a Live Action:**
-   - **Trade:** Open any active market in the Live feed, swap `mUSDC → YES/NO`, watch probabilities update on-chain, and download a **Receipt Card PNG**.
-   - **Create:** Click **`+ New CallOut`** to launch a **Pyth Price Call** (auto-filled live spot price via `/api/price`) or a custom **Group Call** Commitment Vault.
+- **Step 1 — Switch Wallet to Solana Devnet:** Open Phantom, Solflare, or Backpack and switch the network to **Solana Devnet**, then connect on **`https://callout-tau.vercel.app`**.
+- **Step 2 — Claim Devnet SOL for Gas:** Go to **`https://faucet.solana.com/`** (signing in with GitHub unlocks higher Devnet limits, since public RPC CLI airdrops are often rate-limited) and request Devnet SOL for your wallet. If your connected balance is `< 0.01 SOL`, CallOut's header also surfaces a direct gas-faucet banner automatically.
+- **Step 3 — Claim 1,000 Devnet mUSDC (1 Click):** Click **`+1k mUSDC Faucet`** in the CallOut top header. `/api/faucet` automatically creates your Associated Token Account (if needed) and mints **1,000 Devnet mUSDC** (`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`) directly to your wallet so you can immediately swap or fund a Commitment Vault.
+- **Step 4 — Execute a Live Action:**
+  - **Trade:** Open any active market in the Live feed, swap `mUSDC → YES/NO`, watch probabilities update on-chain, and download a **Receipt Card PNG**.
+  - **Create:** Click **`+ New CallOut`** to launch a **Pyth Price Call** (auto-filled live spot price via `/api/price`) or a custom **Group Call** Commitment Vault.
 
 ### Path 3: Inspect Verified On-Chain E2E Proof & Run Locally
 - **Verified E2E Test Wallet (Public Devnet Address):** `5PLjh9x2QALSxeAgWX6YHiUV7Fuw3JA4EQUbkHYvvQkb` (inspect all Vault → Commit → Launch → Swap transactions directly on Solana Explorer Devnet or in [`evidence/e2e-devnet.log`](evidence/e2e-devnet.log)).
