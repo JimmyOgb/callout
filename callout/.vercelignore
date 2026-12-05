@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.env*
+*.mp4
+demo-video
+playwright-report
+test-results
+*.log
+tsconfig.tsbuildinfo
