@@ -35,6 +35,8 @@ export function FeedView() {
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [prices, setPrices] = useState<Record<string, LivePriceResult>>({});
+  const [nowSec, setNowSec] = useState<number>(() => Math.floor(Date.now() / 1000));
+  const [lastUpdatedMs, setLastUpdatedMs] = useState<number | null>(null);
 
   useEffect(() => {
     setOpenCreateModal(() => setCreateOpen(true));
@@ -46,6 +48,7 @@ export function FeedView() {
     try {
       const snap = await fetchLiveFeedSnapshot();
       setSnapshot(snap);
+      setLastUpdatedMs(Date.now());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch Devnet markets");
     } finally {
@@ -60,32 +63,72 @@ export function FeedView() {
       });
       if (!res.ok) return;
       const data = (await res.json()) as { prices?: Record<string, LivePriceResult> };
-      if (data.prices) setPrices(data.prices);
+      if (data.prices) {
+        setPrices(data.prices);
+        setLastUpdatedMs(Date.now());
+      }
     } catch {
       // Ignore transient price fetch errors
     }
   }, []);
 
+  // Lightweight 15s clock for live expiry filtering & freshness indicator
+  useEffect(() => {
+    const clockId = setInterval(() => {
+      setNowSec(Math.floor(Date.now() / 1000));
+    }, 15_000);
+    return () => clearInterval(clockId);
+  }, []);
+
+  // Visibility-aware background polling: 60s for prices, 120s for on-chain Devnet state
   useEffect(() => {
     loadFeed();
     loadPrices();
-    const id = setInterval(() => {
+
+    const priceInterval = setInterval(() => {
       if (document.visibilityState === "visible") {
-        loadFeed();
         loadPrices();
       }
-    }, 20_000);
-    return () => clearInterval(id);
+    }, 60_000);
+
+    const chainInterval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadFeed();
+      }
+    }, 120_000);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setNowSec(Math.floor(Date.now() / 1000));
+        loadPrices();
+        loadFeed();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearInterval(priceInterval);
+      clearInterval(chainInterval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [loadFeed, loadPrices]);
+
+  const freshnessLabel = useMemo(() => {
+    if (!lastUpdatedMs) return "Syncing…";
+    const diffSec = Math.max(0, Math.floor(nowSec - lastUpdatedMs / 1000));
+    if (diffSec < 10) return "Live • Updated just now";
+    if (diffSec < 60) return `Live • Updated ${diffSec}s ago`;
+    const mins = Math.floor(diffSec / 60);
+    return `Live • Updated ${mins}m ago`;
+  }, [lastUpdatedMs, nowSec]);
 
   const q = search.trim().toLowerCase();
 
   const filteredVaults = useMemo(() => {
     if (!snapshot) return [];
     if (tab === "live") return [];
-    const now = Math.floor(Date.now() / 1000);
     return snapshot.vaults.filter((v) => {
-      const archived = isVaultExpired(v, now);
+      const archived = isVaultExpired(v, nowSec);
       if (tab === "archive") {
         if (!archived) return false;
       } else {
@@ -96,14 +139,13 @@ export function FeedView() {
       }
       return true;
     });
-  }, [snapshot, tab, q]);
+  }, [snapshot, tab, q, nowSec]);
 
   const filteredMarkets = useMemo(() => {
     if (!snapshot) return [];
     if (tab === "vaults") return [];
-    const now = Math.floor(Date.now() / 1000);
     return snapshot.markets.filter((m) => {
-      const archived = isMarketExpired(m, now);
+      const archived = isMarketExpired(m, nowSec);
       if (tab === "archive") {
         if (!archived) return false;
       } else {
@@ -116,7 +158,7 @@ export function FeedView() {
       }
       return true;
     });
-  }, [snapshot, tab, q]);
+  }, [snapshot, tab, q, nowSec]);
 
   return (
     <div className="min-h-screen flex flex-col bg-zinc-950">
@@ -146,6 +188,10 @@ export function FeedView() {
               </div>
             );
           })}
+          <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            {freshnessLabel}
+          </span>
         </div>
       </div>
 
