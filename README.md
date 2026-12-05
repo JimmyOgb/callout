@@ -143,9 +143,22 @@ CallOut is **100% non-custodial on the app layer**—no backend server, API rout
 | **2. Active Market Stage** | `launchVaultMarket`, `swap`, `depositLiquidity`, `withdrawLiquidity`, `redeemPair` → **Market Pool PDA** (`MarketAccount`) | When `minTotalUsdc` is met, `launchVaultMarket` atomically migrates escrowed collateral from the Vault PDA into the program-owned Market Pool PDA and mints `yesMint` / `noMint` SPL tokens. All `swap` and `depositLiquidity` collateral is held in the same on-chain pool PDA (LP shares tracked in `LpPositionAccount`). |
 | **3. Settlement & Redemption** | `resolveMarket` → `claimWinnings`, `claimCommitter`, `claimLpResiduals` | After `endTs`, `resolveMarket` sets the winning side (`yes` or `no`). Winners redeem **1 winning token = 1 `mUSDC` (0% fee)** via `claimWinnings`, vault committers claim their allocation via `claimCommitter`, and LPs withdraw remaining pool collateral via `claimLpResiduals` directly from the Market Pool PDA. |
 
-#### Resolution Mechanics: Pyth Price Calls vs. Group Calls
-- **Pyth Price Calls:** Encode a deterministic strike and expiry in the on-chain title (`ASSET>$STRIKE @EXPIRY_TS`) alongside the Pyth Feed ID. Once expired, the UI compares live spot vs. strike via `/api/price` (Pyth Hermes primary → CoinGecko Pro fallback) and displays the verifiable `pythSuggestedWinner`, while `market.authority` executes `resolveMarket`.
-- **Group Calls:** Display the creator's `resolution_authority` (`market.authority`) address and stated resolution source URL directly on the vault and market cards before anyone commits `mUSDC`; after `endTs`, `market.authority` calls `resolveMarket` to settle YES/NO.
+### How Real-World Data & Win/Loss Confirmation Work
+
+1. **Live Real-World Data (Pre-Expiry Tracking):**
+   - CallOut's [`/api/price`](callout/app/api/price/route.ts) server route pulls live spot prices from **Pyth Hermes** (`HermesClient`) with an automatic **CoinGecko Pro** fallback (`pro-api.coingecko.com` → `api.coingecko.com`) for **SOL**, **BTC**, **ETH**, **JUP**, and **BONK** (5s server cache).
+   - This powers the live **spot-vs-strike tracker** on [`/market/[address]`](callout/app/market/%5Baddress%5D/page.tsx) so traders can see in real time whether a call is currently ahead or behind.
+
+2. **On-Chain Win/Loss Confirmation (`resolveMarket`):**
+   - Because a Solana program cannot fetch off-chain HTTP APIs directly, the PREDICT `pm-AMM` program (`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`) waits for the market's expiry timestamp (`endTs`) to pass and settles via **`resolveMarket`** called by the market's **`resolution_authority`** (`market.authority`):
+     - **Pyth Price Calls (`ASSET>$STRIKE @EXPIRY_TS`):** At expiry, the UI compares the live Pyth/CoinGecko spot price against the encoded strike (`pythSuggestedWinner`), and `market.authority` commits YES or NO on-chain via `resolveMarket`.
+     - **Group / Friend Calls:** Post-expiry, the designated `resolution_authority` (displayed transparently on every vault and market card before anyone commits `mUSDC`) verifies the linked resolution source URL and calls `resolveMarket` on-chain to lock in the winning outcome.
+
+3. **On-Chain Payouts Post-Resolution:**
+   - Once `resolveMarket` confirms the winning side on-chain, the `pm-AMM` program unlocks the escrowed `mUSDC` in the Market Pool PDA:
+     - Winners redeem **1 winning token = 1 `mUSDC` (0% fee)** via **`claimWinnings`**
+     - Early Commitment Vault backers claim their allocation via **`claimCommitter`**
+     - Liquidity providers claim remaining pool reserves via **`claimLpResiduals`**
 
 ### Trust & Security Model
 - **Trustless (Enforced On-Chain by `pm-AMM`):** SPL `mUSDC` custody inside program-owned PDAs, `pm-AMM` $L_t = L_0\sqrt{T-t}$ pricing and 2% USDC-leg fee split (50% DAO / 50% `market.authority`), automatic 1:1 `refundCommit` if a vault misses its threshold, and deterministic post-resolution `claimWinnings` / `claimCommitter` / `claimLpResiduals` payout math.
