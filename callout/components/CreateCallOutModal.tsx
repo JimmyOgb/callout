@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
-import { CheckCircle2, ExternalLink, Shield, Sparkles, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Shield, Sparkles, X, Zap } from "lucide-react";
 import {
   SUPPORTED_ASSETS,
   explorerTxUrl,
@@ -51,6 +51,7 @@ export function CreateCallOutModal({ open, onClose, onCreated }: CreateCallOutMo
     createSig: string;
     commitSig?: string;
   } | null>(null);
+  const strikeMultiplierRef = useRef<number>(1);
 
   useEffect(() => {
     if (!open || lane !== "pyth") return;
@@ -62,7 +63,9 @@ export function CreateCallOutModal({ open, onClose, onCreated }: CreateCallOutMo
         const data = (await res.json()) as LivePriceResult;
         if (active) {
           setLiveSpot(data);
-          setStrike(data.price.toFixed(SUPPORTED_ASSETS[asset].decimals));
+          const mult = strikeMultiplierRef.current;
+          strikeMultiplierRef.current = 1;
+          setStrike((data.price * mult).toFixed(SUPPORTED_ASSETS[asset].decimals));
         }
       } catch {
         // Ignore transient price fetch error
@@ -83,26 +86,113 @@ export function CreateCallOutModal({ open, onClose, onCreated }: CreateCallOutMo
       : question.trim().slice(0, 64);
   const nameBytes = new TextEncoder().encode(computedName).length;
 
+  const validateCallOutForm = (opts: {
+    laneValue: "pyth" | "group";
+    strikeValue: string;
+    bytes: number;
+    commitWindow: number;
+    minPool: number;
+  }): string | null => {
+    if (opts.laneValue === "pyth") {
+      const parsedStrike = Number(opts.strikeValue);
+      if (!Number.isFinite(parsedStrike) || parsedStrike <= 0) {
+        return "Validation Guard Blocked: Pyth strike price must be greater than $0.";
+      }
+    }
+    if (opts.bytes < 1 || opts.bytes > 64) {
+      return "Validation Guard Blocked: CallOut title must be 1 to 64 bytes.";
+    }
+    if (opts.commitWindow < 60) {
+      return "Validation Guard Blocked: Commit window must be at least 60 seconds.";
+    }
+    if (opts.minPool <= 0) {
+      return "Validation Guard Blocked: Minimum USDC threshold must be greater than 0 (dust vaults rejected).";
+    }
+    return null;
+  };
+
+  const applyPythPreset = async (
+    targetAsset: SupportedAsset["symbol"],
+    multiplier: number,
+    hours: number,
+    minPool: number
+  ) => {
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setCreatedResult(null);
+    strikeMultiplierRef.current = multiplier;
+    setLane("pyth");
+    setAsset(targetAsset);
+    setDirection(">");
+    setExpiryHours(hours);
+    setCommitSecs(300);
+    setMinTotalUsdc(minPool);
+    setInitialSide("yes");
+    setInitialStake(5);
+
+    try {
+      const res = await fetch(`/api/price?symbol=${targetAsset}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as LivePriceResult;
+        setLiveSpot(data);
+        setStrike((data.price * multiplier).toFixed(SUPPORTED_ASSETS[targetAsset].decimals));
+      }
+    } catch {
+      // useEffect will retry
+    }
+  };
+
+  const applyGroupPreset = () => {
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setCreatedResult(null);
+    setLane("group");
+    setQuestion("Will SOL flip $200 before Friday?");
+    setSourceUrl("https://coingecko.com");
+    setExpiryHours(24);
+    setCommitSecs(300);
+    setMinTotalUsdc(10);
+    setInitialSide("yes");
+    setInitialStake(5);
+  };
+
+  const runValidationGuardTest = () => {
+    setStatusMsg(null);
+    setCreatedResult(null);
+    setLane("pyth");
+    setStrike("0");
+    setCommitSecs(15);
+    setMinTotalUsdc(0);
+    const guardError = validateCallOutForm({
+      laneValue: "pyth",
+      strikeValue: "0",
+      bytes: nameBytes,
+      commitWindow: 15,
+      minPool: 0,
+    });
+    setErrorMsg(guardError);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setStatusMsg(null);
     setCreatedResult(null);
 
+    const validationError = validateCallOutForm({
+      laneValue: lane,
+      strikeValue: strike,
+      bytes: nameBytes,
+      commitWindow: commitSecs,
+      minPool: minTotalUsdc,
+    });
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
+
     if (!wallet.publicKey) {
-      setErrorMsg("Connect your Solana Devnet wallet first.");
-      return;
-    }
-    if (nameBytes < 1 || nameBytes > 64) {
-      setErrorMsg("CallOut title must be 1 to 64 bytes.");
-      return;
-    }
-    if (commitSecs < 60) {
-      setErrorMsg("Commit window must be at least 60 seconds.");
-      return;
-    }
-    if (minTotalUsdc <= 0) {
-      setErrorMsg("Minimum USDC threshold must be greater than 0.");
+      setErrorMsg("Connect your Solana Devnet wallet to sign & submit this vault.");
       return;
     }
 
@@ -143,25 +233,66 @@ export function CreateCallOutModal({ open, onClose, onCreated }: CreateCallOutMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-emerald-900/70 bg-[#071A14] p-5 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-emerald-900/60 pb-3">
           <div>
             <h2 className="text-lg font-bold text-white">Create a CallOut</h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-emerald-100/60">
               Crowd-bootstrap a pm-AMM Commitment Vault. You earn 1% creator fee on all swaps.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-emerald-100/60 hover:bg-[#0D2820] hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
+        {/* One-Click Presets & Validation Guard Test */}
+        <div className="mt-4 space-y-2">
+          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-100/55">
+            One-Click Live Presets &amp; Guard Check
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => applyPythPreset("SOL", 1.05, 1, 10)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#00E699]/30 bg-[#0D2820] px-2.5 py-1.5 text-[11px] font-semibold text-[#00E699] hover:bg-emerald-900/50 transition cursor-pointer"
+            >
+              <Zap className="h-3 w-3" />
+              SOL +5% in 1h (Pyth)
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPythPreset("BTC", 1.02, 4, 20)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#00E699]/30 bg-[#0D2820] px-2.5 py-1.5 text-[11px] font-semibold text-[#00E699] hover:bg-emerald-900/50 transition cursor-pointer"
+            >
+              <Zap className="h-3 w-3" />
+              BTC Breakout Tonight (Pyth)
+            </button>
+            <button
+              type="button"
+              onClick={applyGroupPreset}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#F5B041]/30 bg-[#0D2820] px-2.5 py-1.5 text-[11px] font-semibold text-[#F5B041] hover:bg-emerald-900/50 transition cursor-pointer"
+            >
+              <Shield className="h-3 w-3" />
+              Group Call: Demo Bet
+            </button>
+            <button
+              type="button"
+              onClick={runValidationGuardTest}
+              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
+            >
+              <AlertTriangle className="h-3 w-3" />
+              Simulate Invalid Strike / Dust Vault
+            </button>
+          </div>
+        </div>
+
         {/* Lane Selector */}
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-zinc-900 p-1 border border-zinc-800">
+        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#0D2820] p-1 border border-emerald-900/60">
           <button
             type="button"
             onClick={() => setLane("pyth")}

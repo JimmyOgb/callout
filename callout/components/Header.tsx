@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { Droplets, Flame, Plus, User } from "lucide-react";
+import { ArrowUpRight, Droplets, Flame, Plus, ShieldCheck, User } from "lucide-react";
 import { useCallOut } from "@/components/Providers";
 import { explorerTxUrl } from "@/lib/constants";
 
@@ -14,8 +15,9 @@ const WalletMultiButton = dynamic(
 );
 
 export function Header({ onNewCallOut }: { onNewCallOut?: () => void }) {
+  const pathname = usePathname();
   const { publicKey } = useWallet();
-  const { balances, balancesLoading, claimFaucet, faucetLoading, telegram, openCreateModal } = useCallOut();
+  const { balances, balancesLoading, claimFaucet, faucetLoading, telegram } = useCallOut();
   const [faucetToast, setFaucetToast] = useState<{
     ok: boolean;
     message: string;
@@ -40,20 +42,24 @@ export function Header({ onNewCallOut }: { onNewCallOut?: () => void }) {
     setTimeout(() => setFaucetToast(null), 6000);
   };
 
-  const triggerCreate = onNewCallOut ?? openCreateModal;
+  const navLinks = [
+    { href: "/", label: "Overview" },
+    { href: "/app", label: "Live App" },
+    { href: "/proof", label: "Proof" },
+  ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-emerald-900/50 bg-[#071A14]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00E699]/15 border border-[#00E699]/30 text-[#00E699]">
               <Flame className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-bold tracking-tight text-white">CallOut</span>
-                <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400 border border-amber-500/30">
+                <span className="rounded-md bg-[#F5B041]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F5B041] border border-[#F5B041]/30">
                   Devnet
                 </span>
                 {telegram.isTelegram && (
@@ -62,27 +68,50 @@ export function Header({ onNewCallOut }: { onNewCallOut?: () => void }) {
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 hidden sm:block">
+              <p className="text-[11px] text-emerald-100/60 hidden sm:block">
                 Group-chat micro-markets on pm-AMM + Pyth
               </p>
             </div>
           </Link>
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 rounded-xl border border-emerald-900/60 bg-[#0D2820]/80 p-1">
+            {navLinks.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    active
+                      ? "bg-[#00E699] text-[#071A14]"
+                      : "text-emerald-100/70 hover:text-white hover:bg-emerald-900/40"
+                  }`}
+                >
+                  {item.href === "/proof" && <ShieldCheck className="h-3.5 w-3.5" />}
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {publicKey && (
             <>
-              <div className="hidden md:flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs">
+              <div className="hidden lg:flex items-center gap-3 rounded-xl border border-emerald-900/60 bg-[#0D2820]/90 px-3 py-1.5 text-xs">
                 <div>
-                  <span className="text-zinc-400 mr-1">SOL</span>
+                  <span className="text-emerald-100/60 mr-1">SOL</span>
                   <span className="font-mono font-semibold text-zinc-100">
                     {balances.sol.toFixed(3)}
                   </span>
                 </div>
-                <div className="h-3.5 w-px bg-zinc-800" />
+                <div className="h-3.5 w-px bg-emerald-900/80" />
                 <div>
-                  <span className="text-zinc-400 mr-1">mUSDC</span>
-                  <span className="font-mono font-semibold text-emerald-400">
+                  <span className="text-emerald-100/60 mr-1">mUSDC</span>
+                  <span className="font-mono font-semibold text-[#00E699]">
                     {balances.usdc.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -92,7 +121,7 @@ export function Header({ onNewCallOut }: { onNewCallOut?: () => void }) {
                 type="button"
                 onClick={handleFaucet}
                 disabled={faucetLoading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00E699]/30 bg-[#00E699]/10 px-3 py-2 text-xs font-semibold text-[#00E699] hover:bg-[#00E699]/20 disabled:opacity-50 transition cursor-pointer"
                 title="Claim 1,000 Devnet mUSDC + SOL"
               >
                 <Droplets className="h-3.5 w-3.5" />
@@ -101,28 +130,59 @@ export function Header({ onNewCallOut }: { onNewCallOut?: () => void }) {
 
               <Link
                 href={`/profile/${publicKey.toBase58()}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/60 bg-[#0D2820] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-emerald-700/60 transition"
               >
-                <User className="h-3.5 w-3.5 text-zinc-400" />
+                <User className="h-3.5 w-3.5 text-emerald-300/70" />
                 <span className="hidden sm:inline">Profile</span>
               </Link>
             </>
           )}
 
-          {triggerCreate && (
+          {onNewCallOut ? (
             <button
               type="button"
-              onClick={triggerCreate}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition cursor-pointer shadow-lg shadow-emerald-500/20"
+              onClick={onNewCallOut}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E699] px-3.5 py-2 text-xs font-bold text-[#071A14] hover:bg-emerald-300 transition cursor-pointer shadow-lg shadow-[#00E699]/20"
             >
               <Plus className="h-4 w-4" />
               New CallOut
             </button>
-          )}
+          ) : pathname !== "/app" ? (
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E699] px-3.5 py-2 text-xs font-bold text-[#071A14] hover:bg-emerald-300 transition shadow-lg shadow-[#00E699]/20"
+            >
+              Launch App
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
 
-          <WalletMultiButton className="!h-9 !rounded-xl !bg-zinc-900 !border !border-zinc-700 !text-xs !font-semibold !px-3" />
+          <WalletMultiButton className="!h-9 !rounded-xl !bg-[#0D2820] !border !border-emerald-900/70 !text-xs !font-semibold !px-3" />
         </div>
       </div>
+
+      {/* Mobile Nav Strip */}
+      <nav aria-label="Mobile" className="flex md:hidden items-center gap-1 border-t border-emerald-900/40 bg-[#071A14]/95 px-4 py-1.5">
+        {navLinks.map((item) => {
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex-1 text-center rounded-lg px-2 py-1 text-xs font-semibold transition ${
+                active
+                  ? "bg-[#00E699] text-[#071A14]"
+                  : "text-emerald-100/70 hover:text-white"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
 
       {faucetToast && (
         <div className="border-t border-zinc-800 bg-zinc-900/95 px-4 py-2 text-xs">

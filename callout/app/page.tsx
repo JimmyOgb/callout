@@ -1,5 +1,5 @@
-import { FeedView } from "@/components/FeedView";
+import { LandingView } from "@/components/LandingView";
 
 export default function HomePage() {
-  return <FeedView />;
+  return <LandingView />;
 }

@@ -14,8 +14,19 @@ export const COLLATERAL_MINT = new PublicKey(
 );
 
 export const PM_AMM_FAUCET_URL = "https://pm-amm-devnet.vercel.app/api/faucet";
+export const PYTH_HERMES_URL =
+  process.env.NEXT_PUBLIC_PYTH_HERMES_URL || "https://hermes.pyth.network";
 export const MARKET_ACCOUNT_SIZE = 443;
 export const USDC_DECIMALS = 6;
+
+export const VERIFIED_PROOF = {
+  programId: PM_AMM_PROGRAM_ID.toBase58(),
+  collateralMint: COLLATERAL_MINT.toBase58(),
+  vaultPda: "HngYjL1ZeATHpjPTEfSgCXtsK5pb2awSdMdCZDzzMTeq",
+  marketPda: "25fvCEUE9xpHFjLwS4VPNTiRuAfTMULPgRG4CRAh9SWq",
+  swapTxSignature:
+    "5ZrtRCJdLdcJ6FrP1RamYfr1sNMLk86jkne8cpLRp57WVkbjxohcUkvmWqZvLuJpiSbgjAeH1UE8YyoQFVk1zqj3",
+} as const;
 
 export interface SupportedAsset {
   symbol: "SOL" | "BTC" | "ETH" | "JUP" | "BONK";

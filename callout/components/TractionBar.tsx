@@ -16,13 +16,13 @@ export function TractionBar({
       label: "pm-AMM Active Vaults",
       value: metrics ? metrics.activeVaults.toLocaleString() : "—",
       icon: Layers,
-      accent: "text-amber-400",
+      accent: "text-[#F5B041]",
     },
     {
       label: "pm-AMM Live Pools",
       value: metrics ? metrics.liveMarkets.toLocaleString() : "—",
       icon: Activity,
-      accent: "text-emerald-400",
+      accent: "text-[#00E699]",
     },
     {
       label: "Devnet Pools & Commits",
@@ -38,18 +38,18 @@ export function TractionBar({
           })}`
         : "—",
       icon: Wallet,
-      accent: "text-emerald-300",
+      accent: "text-[#00E699]",
     },
     {
       label: "Devnet Unique Wallets",
       value: metrics ? metrics.uniqueWallets.toLocaleString() : "—",
       icon: Users,
-      accent: "text-violet-400",
+      accent: "text-emerald-300",
     },
   ];
 
   return (
-    <div className="border-b border-zinc-800/80 bg-zinc-900/40">
+    <div className="border-b border-emerald-900/50 bg-[#0D2820]/40">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-2.5 sm:grid-cols-5">
         {items.map((item) => {
           const Icon = item.icon;

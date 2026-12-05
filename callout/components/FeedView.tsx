@@ -161,14 +161,14 @@ export function FeedView() {
   }, [snapshot, tab, q, nowSec]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-950">
+    <div className="min-h-screen flex flex-col bg-[#071A14]">
       <Header onNewCallOut={() => setCreateOpen(true)} />
       <TractionBar metrics={snapshot?.metrics ?? null} loading={loading} />
 
       {/* Live Oracle Ticker */}
-      <div className="border-b border-zinc-800/70 bg-zinc-950 px-4 py-2">
+      <div className="border-b border-emerald-900/50 bg-[#071A14] px-4 py-2">
         <div className="mx-auto flex max-w-7xl items-center gap-4 overflow-x-auto text-xs">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-100/50">
             Live Oracle
           </span>
           {(Object.keys(SUPPORTED_ASSETS) as SupportedAsset["symbol"][]).map((sym) => {
@@ -176,20 +176,20 @@ export function FeedView() {
             const dec = SUPPORTED_ASSETS[sym].decimals;
             return (
               <div key={sym} className="flex shrink-0 items-center gap-1.5">
-                <span className="font-semibold text-zinc-300">{sym}</span>
-                <span className="font-mono text-emerald-400">
+                <span className="font-semibold text-zinc-200">{sym}</span>
+                <span className="font-mono text-[#00E699]">
                   {p ? `$${p.price.toFixed(dec)}` : "—"}
                 </span>
                 {p && (
-                  <span className="rounded bg-zinc-900 px-1 py-0.5 text-[9px] uppercase text-zinc-500 border border-zinc-800">
+                  <span className="rounded bg-[#0D2820] px-1 py-0.5 text-[9px] uppercase text-emerald-100/60 border border-emerald-900/60">
                     {p.source}
                   </span>
                 )}
               </div>
             );
           })}
-          <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#00E699]/25 bg-[#00E699]/10 px-2.5 py-0.5 text-[10px] font-medium text-[#00E699]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00E699] animate-pulse" />
             {freshnessLabel}
           </span>
         </div>
@@ -213,8 +213,8 @@ export function FeedView() {
                 onClick={() => setTab(t.id)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   tab === t.id
-                    ? "bg-emerald-500 text-zinc-950"
-                    : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                    ? "bg-[#00E699] text-[#071A14]"
+                    : "border border-emerald-900/60 bg-[#0D2820] text-emerald-100/70 hover:text-white"
                 }`}
               >
                 {t.label}
@@ -230,14 +230,14 @@ export function FeedView() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by question or address..."
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-900/60 bg-[#0D2820] pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder:text-emerald-100/40 focus:border-[#00E699] focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={loadFeed}
               disabled={loading}
-              className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:text-white cursor-pointer"
+              className="rounded-xl border border-emerald-900/60 bg-[#0D2820] p-2 text-emerald-100/70 hover:text-white cursor-pointer"
               title="Refresh Devnet state"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -334,7 +334,7 @@ function VaultCard({ vault }: { vault: VaultItem }) {
   return (
     <Link
       href={`/market/${vault.address}`}
-      className="group flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 hover:border-amber-500/50 transition"
+      className="group flex flex-col justify-between rounded-2xl border border-emerald-900/60 bg-[#0D2820]/80 p-4 hover:border-[#F5B041]/60 transition"
     >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -398,7 +398,7 @@ function MarketCard({ market }: { market: MarketItem }) {
   return (
     <Link
       href={`/market/${market.address}`}
-      className="group flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 hover:border-emerald-500/50 transition"
+      className="group flex flex-col justify-between rounded-2xl border border-emerald-900/60 bg-[#0D2820]/80 p-4 hover:border-[#00E699]/60 transition"
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
